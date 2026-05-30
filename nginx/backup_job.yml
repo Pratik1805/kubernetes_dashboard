@@ -1,0 +1,43 @@
+kind: Job
+apiVersion: batch/v1
+metadata:
+  name: demo-job
+  namespace: nginx
+spec:
+  completions: 1
+  parallelism: 1
+  template:
+    metadata:
+      labels:
+        app: batch-task
+    spec:
+      containers:
+      - name: batch-container
+        image: busybox:latest
+        command: ["sh", "-c"]
+        args:
+          - |
+            echo "Initializing backup..."
+            TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+            
+            # Create a backup folder inside our mounted directory
+            mkdir -p /current-dir/backup_${TIMESTAMP}
+            
+            # Copy all files from the directory, ignoring any previous backup folders
+            cp /current-dir/*.yml /current-dir/backup_${TIMESTAMP}/ 2>/dev/null || true
+            
+            echo "Backup successful"
+        
+        # Mount the host directory inside the container filesystem
+        volumeMounts:
+        - name: host-folder
+          mountPath: /current-dir
+
+      restartPolicy: Never
+
+      # Link the container volume to your exact Ubuntu directory path
+      volumes:
+      - name: host-folder
+        hostPath:
+          path: /home/ubuntu/kubernetes-one-shot/nginx
+          type: Directory

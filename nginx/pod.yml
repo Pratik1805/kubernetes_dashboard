@@ -1,0 +1,16 @@
+kind: Pod
+apiVersion: v1
+metadata: 
+  name: nginx-pod
+  namespace: nginx
+spec:
+  containers:
+  - name: nginx
+    image: nginx:latest
+    ports:
+    - containerPort: 80
+  tolerations: # if any (tainted)node has prod = true:NoSchedule then run pod on it
+    - key: "prod"
+      operator: "Equal"
+      value: "true"
+      effect: "NoSchedule"
